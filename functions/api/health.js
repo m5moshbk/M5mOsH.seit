@@ -1,9 +1,9 @@
 export async function onRequestGet({ env }) {
-  const configured = Boolean(env.M5MOSH_ACCESS_TOKEN && env.AI && typeof env.AI.run === "function");
+  const configured = Boolean(env.AI && typeof env.AI.run === "function");
   return new Response(JSON.stringify({
     service: "M5mOsH AI",
     status: configured ? "ready" : "setup_required",
-    access_control: Boolean(env.M5MOSH_ACCESS_TOKEN),
+    access_control: false,
     workers_ai: Boolean(env.AI && typeof env.AI.run === "function"),
     memory: "browser-local-only",
     project_knowledge: "not-connected",
