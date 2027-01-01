@@ -70,8 +70,6 @@ $('#importAssets').onchange=async e=>{const file=e.target.files[0];if(!file)retu
 let lang='ar';function language(next){lang=next;document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('#lang').textContent=lang==='ar'?'EN':'عربي';document.querySelectorAll('[data-ar]').forEach(e=>e.textContent=e.dataset[lang]);$('#prompt').placeholder=lang==='ar'?'اكتب فكرتك أو اسأل عن أي شيء...':'Share an idea or ask anything...';$('#chatPrompt').placeholder=lang==='ar'?'تابع المحادثة...':'Continue the conversation...'}$('#lang').onclick=()=>{language(lang==='ar'?'en':'ar');updateConnectionStatus()};$('#mobile').onclick=()=>$('#sidebar').classList.toggle('open');$('#newChat').onclick=()=>{$('#welcome').classList.remove('hidden');$('#chat').classList.add('hidden');$('#stream').innerHTML='';$('#prompt').value='';$('#sidebar').classList.remove('open')};
 function add(text,who){let row=document.createElement('div');row.className='message '+who;let icon=document.createElement('div');icon.className='msgicon';icon.textContent=who==='user'?'أ':'AI';let body=document.createElement('div');body.className='msgtext';body.textContent=text;row.append(icon,body);$('#stream').append(row)}async function send(value){
  if(!value.trim())return;
- let accessToken=sessionStorage.getItem('m5mosh_access_token')||'';
- if(!accessToken){accessToken=prompt(lang==='ar'?'أدخل رمز الدخول الخاص الذي أعددته في Cloudflare. لا تضع مفتاح API هنا.':'Enter the access token configured in Cloudflare. Never paste an API key here.')||'';if(!accessToken)return;sessionStorage.setItem('m5mosh_access_token',accessToken)}
  $('#welcome').classList.add('hidden');$('#chat').classList.remove('hidden');add(value,'user');$('#chatPrompt').value='';$('#prompt').value='';
  const pending=lang==='ar'?'جارٍ الاتصال بعقل M5mOsH…':'Connecting to M5mOsH intelligence…';add(pending,'assistant');
  const rows=[...document.querySelectorAll('#stream .message')].filter(x=>!x.querySelector('.msgtext')?.textContent?.includes(pending));
@@ -80,7 +78,6 @@ function add(text,who){let row=document.createElement('div');row.className='mess
  try{
   const response=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+accessToken},body:JSON.stringify({messages})});
   const data=await response.json().catch(()=>({}));
-  if(response.status===401){sessionStorage.removeItem('m5mosh_access_token');throw new Error(lang==='ar'?'رمز الدخول غير صحيح. أعد المحاولة لإدخال الرمز الصحيح.':'Access token rejected. Retry and enter the correct token.')}
   if(!response.ok)throw new Error(data.message||(lang==='ar'?'خدمة الذكاء الاصطناعي غير مفعّلة بعد.':'AI service is not configured yet.'));
   if(last)last.textContent=data.answer||'';
  }catch(error){if(last)last.textContent=(lang==='ar'?'تعذر تنفيذ الطلب: ':'Request failed: ')+(error.message||'Unknown error')}
